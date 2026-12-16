@@ -34,6 +34,11 @@ export interface LayoutResult {
   pages: number
   offsetX: number
   offsetY: number
+  /**
+   * Where the lowest card row ends (mm from the top). Printed pages end here instead of at the
+   * paper edge, so a printer's margins cannot push the empty strip below onto an extra sheet.
+   */
+  contentBottom: number
   positions: CardPosition[]
 }
 
@@ -76,5 +81,6 @@ export function computeLayout(
       })
     }
   }
-  return { pageWidth, pageHeight, cols, rows, perPage, pages, offsetX, offsetY, positions }
+  const contentBottom = Math.min(pageHeight, offsetY + gridHeight)
+  return { pageWidth, pageHeight, cols, rows, perPage, pages, offsetX, offsetY, contentBottom, positions }
 }

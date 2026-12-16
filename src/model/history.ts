@@ -7,6 +7,8 @@ export interface Doc {
   template: Template
   rows: Row[]
   copies: number
+  /** Print empty table rows too, as blank cards. */
+  printEmptyRows: boolean
 }
 
 /** Where a change was made, so undo/redo can show it. */

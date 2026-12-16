@@ -24,6 +24,15 @@ describe('computeLayout', () => {
     expect(r.positions[8]).toMatchObject({ page: 1 })
   })
 
+  it('ends the printed page at the bottom of the card grid', () => {
+    // 145 × 100 mm cards, 2 × 2 on A4 landscape, 2 mm row gap: grid 202 mm high, centred → 4 mm above and below.
+    const r = computeLayout({ width: 145, height: 100 }, layout({ orientation: 'landscape', margin: 1 }), 8)
+    expect([r.cols, r.rows, r.pages]).toEqual([2, 2, 2])
+    expect(r.contentBottom).toBeCloseTo(206)
+    const top = computeLayout({ width: 145, height: 100 }, layout({ orientation: 'landscape', margin: 1, center: false }), 8)
+    expect(top.contentBottom).toBeCloseTo(203)
+  })
+
   it('fits 2 × 3 name cards on A4 landscape', () => {
     const r = computeLayout(card, layout({ orientation: 'landscape' }), 20)
     expect([r.cols, r.rows, r.perPage, r.pages]).toEqual([2, 3, 6, 4])

@@ -15,6 +15,15 @@ export function nonEmptyRows(rows: Row[], fields: FieldRef[]): Row[] {
   return rows.filter((r) => !isEmptyRow(r, fields))
 }
 
+/**
+ * The table rows that become cards. Empty rows are skipped unless `includeEmpty` is set; then
+ * every row prints (an empty one as a blank card), and an empty table counts as its one shown row.
+ */
+export function printedRows(rows: Row[], fields: FieldRef[], includeEmpty: boolean): Row[] {
+  if (!includeEmpty) return nonEmptyRows(rows, fields)
+  return rows.length > 0 ? rows : [{}]
+}
+
 /** Header row (field labels) followed by the non-empty rows, for an Excel export. */
 export function sheetFromRows(rows: Row[], fields: FieldRef[]): string[][] {
   return [fields.map((f) => f.label), ...nonEmptyRows(rows, fields).map((r) => fields.map((f) => r[f.id] ?? ''))]

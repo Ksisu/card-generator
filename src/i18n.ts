@@ -74,7 +74,7 @@ export const en = {
   imageLoadError: 'This image could not be loaded. Try a PNG, JPEG or SVG file.',
 
   dataHelp:
-    'Each row is one card and each column is a data field of the template. Empty rows are skipped. You can paste several cells at once from Excel or Google Sheets.',
+    'Each row is one card and each column is a data field of the template. Empty rows are skipped unless you print them as blank cards. You can paste several cells at once from Excel or Google Sheets.',
   rowNumber: '#',
   addRow: 'Add row',
   clearRows: 'Clear table',
@@ -89,6 +89,7 @@ export const en = {
   importMissing: 'Fields with no column in the file: {list}.',
   importFailed: 'This file could not be read. Choose an .xlsx file.',
   cardCount: 'Cards: {n}',
+  printEmptyRows: 'Print empty rows as blank cards',
   noFields:
     'This template has no data fields, so every card is the same. Enter how many to print, or mark a text as a data field on the Template step.',
   copies: 'Copies',
@@ -112,7 +113,7 @@ export const en = {
   noCards: 'There is nothing to print yet. Fill in at least one row on the Data step.',
   print: 'Print',
   printHelp:
-    'Cards print at their real size ({w} × {h} mm). In the print dialog, choose 100% scale (Actual size) and check that the paper is {paper}, {orientation}. Turn on Background graphics if the card has a colored background.',
+    'Cards print at their real size ({w} × {h} mm). In the print dialog, choose 100% scale (Actual size) and check that the paper is {paper}, {orientation}. Under More settings, set Margins to None: with the default printer margins the browser shrinks the page a little to fit, so the cards come out a few percent smaller. Turn on Background graphics if the card has a colored background.',
 }
 
 export type MessageKey = keyof typeof en
@@ -191,7 +192,7 @@ const hu: Record<MessageKey, string> = {
   imageLoadError: 'Ezt a képet nem sikerült betölteni. Próbálj PNG, JPEG vagy SVG fájlt.',
 
   dataHelp:
-    'Minden sor egy kártya, minden oszlop a sablon egy adatmezője. Az üres sorokból nem lesz kártya. Excelből vagy Google Táblázatokból egyszerre több cellát is bemásolhatsz.',
+    'Minden sor egy kártya, minden oszlop a sablon egy adatmezője. Az üres sorokból nem lesz kártya, hacsak nem nyomtatod őket üres kártyaként. Excelből vagy Google Táblázatokból egyszerre több cellát is bemásolhatsz.',
   rowNumber: '#',
   addRow: 'Új sor',
   clearRows: 'Táblázat ürítése',
@@ -206,6 +207,7 @@ const hu: Record<MessageKey, string> = {
   importMissing: 'Mezők, amelyeknek nincs oszlopa a fájlban: {list}.',
   importFailed: 'Ezt a fájlt nem sikerült beolvasni. Válassz .xlsx fájlt.',
   cardCount: 'Kártyák: {n}',
+  printEmptyRows: 'Üres sorok nyomtatása üres kártyaként',
   noFields:
     'Ebben a sablonban nincs adatmező, ezért minden kártya egyforma. Add meg, hány darabot nyomtatsz, vagy a Sablon lépésben jelölj meg egy szöveget adatmezőként.',
   copies: 'Darabszám',
@@ -229,7 +231,7 @@ const hu: Record<MessageKey, string> = {
   noCards: 'Még nincs mit nyomtatni. Tölts ki legalább egy sort az Adatok lépésben.',
   print: 'Nyomtatás',
   printHelp:
-    'A kártyák valós méretben ({w} × {h} mm) kerülnek a lapra. A nyomtatási ablakban válaszd a 100%-os méretezést (Tényleges méret), és ellenőrizd, hogy a papír {paper}, {orientation}. Színes kártyaháttér esetén kapcsold be a Háttérgrafikák opciót.',
+    'A kártyák valós méretben ({w} × {h} mm) kerülnek a lapra. A nyomtatási ablakban válaszd a 100%-os méretezést (Tényleges méret), és ellenőrizd, hogy a papír {paper}, {orientation}. A További beállítások alatt a Margók legyen Nincs: a nyomtató alapértelmezett margóival a böngésző kicsit lekicsinyíti az oldalt, így a kártyák néhány százalékkal kisebbek lesznek. Színes kártyaháttér esetén kapcsold be a Háttérgrafikák opciót.',
 }
 
 export type Lang = 'hu' | 'en'

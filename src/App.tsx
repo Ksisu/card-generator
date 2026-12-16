@@ -26,7 +26,7 @@ function HistoryIcon({ mirrored = false }: { mirrored?: boolean }) {
 }
 
 function initialState(lang: Lang): Doc {
-  return loadState() ?? { template: exampleTemplate(lang), rows: exampleRows(lang), copies: 1 }
+  return loadState() ?? { template: exampleTemplate(lang), rows: exampleRows(lang), copies: 1, printEmptyRows: false }
 }
 
 /**
@@ -44,7 +44,8 @@ function remapRows(rows: Row[], from: Template, to: Template): Row[] {
 export default function App() {
   const { t, lang, setLang } = useI18n()
   const history = useHistory(() => initialState(lang))
-  const { template, rows, copies } = history.doc
+  const { doc } = history
+  const { template, rows, copies, printEmptyRows } = doc
   const [step, setStep] = useState(0)
   const [rawSelectedId, setSelectedId] = useState<string | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -61,6 +62,7 @@ export default function App() {
   const setTemplate = useCallback<SetTemplate>((update, options) => edit((d) => ({ ...d, template: update(d.template) }), options), [edit])
   const setRows = useCallback<SetRows>((next, options) => edit((d) => ({ ...d, rows: next }), options), [edit])
   const setCopies = (n: number) => edit((d) => ({ ...d, copies: n }), { key: 'copies' })
+  const setPrintEmptyRows = (on: boolean) => edit((d) => ({ ...d, printEmptyRows: on }))
 
   // Loading a template carries the table over in the same step, so one undo restores both.
   const replaceTemplate = (next: Template) => {
@@ -100,12 +102,12 @@ export default function App() {
 
   // Autosave; debounced so dragging does not serialize images on every frame, and
   // flushed when the page is hidden or closed so the last edit is not lost.
-  const latest = useRef({ template, rows, copies })
+  const latest = useRef(doc)
   useEffect(() => {
-    latest.current = { template, rows, copies }
-    const timer = setTimeout(() => setSaveFailed(!saveState({ template, rows, copies })), 400)
+    latest.current = doc
+    const timer = setTimeout(() => setSaveFailed(!saveState(doc)), 400)
     return () => clearTimeout(timer)
-  }, [template, rows, copies])
+  }, [doc])
   useEffect(() => {
     const flush = () => saveState(latest.current)
     window.addEventListener('pagehide', flush)
@@ -181,8 +183,20 @@ export default function App() {
             setSelectedId={setSelectedId}
           />
         )}
-        {step === 1 && <DataStep template={template} rows={rows} setRows={setRows} copies={copies} setCopies={setCopies} />}
-        {step === 2 && <LayoutStep template={template} setTemplate={setTemplate} rows={rows} copies={copies} />}
+        {step === 1 && (
+          <DataStep
+            template={template}
+            rows={rows}
+            setRows={setRows}
+            copies={copies}
+            setCopies={setCopies}
+            printEmptyRows={printEmptyRows}
+            setPrintEmptyRows={setPrintEmptyRows}
+          />
+        )}
+        {step === 2 && (
+          <LayoutStep template={template} setTemplate={setTemplate} rows={rows} copies={copies} printEmptyRows={printEmptyRows} />
+        )}
 
         <div className="step-nav no-print">
           {step > 0 && (

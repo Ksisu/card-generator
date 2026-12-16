@@ -730,6 +730,13 @@ button.icon--danger:hover:not(:disabled) {
   gap: 14px;
 }
 
+.data-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
 .count {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -967,8 +974,12 @@ button.icon--danger:hover:not(:disabled) {
     height: auto !important;
   }
 
+  /* The printed page ends below the last card row, not at the paper edge: with a printer's
+     margins the browser shrinks the page to fit, and a full-height landscape page would then
+     spill its empty bottom strip onto an extra sheet. */
   .page {
     position: relative;
+    height: var(--print-height) !important;
     transform: none !important;
     box-shadow: none;
     break-after: page;

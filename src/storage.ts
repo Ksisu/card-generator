@@ -1,15 +1,10 @@
+import type { Doc } from './model/history'
 import type { Row } from './model/rows'
-import { parseTemplate, type Template } from './model/template'
+import { parseTemplate } from './model/template'
 
 const KEY = 'card-generator-state'
 
-export interface SavedState {
-  template: Template
-  rows: Row[]
-  copies: number
-}
-
-export function loadState(): SavedState | null {
+export function loadState(): Doc | null {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
@@ -22,14 +17,14 @@ export function loadState(): SavedState | null {
           )
       : []
     const copies = typeof data.copies === 'number' && data.copies > 0 ? Math.floor(data.copies) : 1
-    return { template: parseTemplate(data.template), rows, copies }
+    return { template: parseTemplate(data.template), rows, copies, printEmptyRows: data.printEmptyRows === true }
   } catch {
     return null
   }
 }
 
 /** Returns false when the browser refused to store the state (usually the size quota). */
-export function saveState(state: SavedState): boolean {
+export function saveState(state: Doc): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
     return true

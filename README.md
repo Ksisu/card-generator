@@ -39,6 +39,8 @@ The app has three steps:
 - **Images** (PNG, JPEG, SVG and others) with position, size, opacity and an optional locked
   aspect ratio. Elements are stacked in list order, so an image can be a background or an overlay.
 - **Templates** download and load as JSON files, with the images embedded.
+- **Blank cards**: tick "Print empty rows as blank cards" on the Data step and every empty row
+  prints as a card with only the fixed texts and images, for example to fill in by hand.
 - **Excel import and export**. Columns are matched to the data fields by their header, in any
   order; unknown columns are ignored and reported.
 - **Page layout**: paper size and orientation (with the number of cards that fit each way), page
@@ -56,6 +58,11 @@ In the print dialog choose **100% scale** (Actual size) so the cards print at th
 The app sets the paper size and orientation for the browser; check that the dialog shows the same,
 since some browsers (Firefox, Safari) need it to be set by hand. If the card has a colored
 background, turn on **Background graphics**.
+
+When printing to a real printer, also set **Margins** to **None** (Chrome and Brave: More
+settings). With the printer's default margins the browser shrinks each page to fit inside them,
+so the cards come out a few percent smaller (about 3% with 4 mm margins). "Save as PDF" has no
+margins and is always exact.
 
 ## File formats
 

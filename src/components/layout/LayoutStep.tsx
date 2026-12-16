@@ -1,7 +1,7 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n'
 import { computeLayout, PAGE_SIZES } from '../../model/layout'
-import { nonEmptyRows, type Row } from '../../model/rows'
+import { printedRows, type Row } from '../../model/rows'
 import { fieldTexts, type Orientation, type PageLayout, type PageSize, type Template } from '../../model/template'
 import { mergeKey, type SetTemplate } from '../../useHistory'
 import { CardView } from '../CardView'
@@ -13,18 +13,19 @@ interface Props {
   setTemplate: SetTemplate
   rows: Row[]
   copies: number
+  printEmptyRows: boolean
 }
 
-/** The rows that become cards: non-empty table rows, or N empty rows when there are no fields. */
-function cardRows(template: Template, rows: Row[], copies: number): Row[] {
+/** The rows that become cards: the table's rows, or N empty rows when there are no fields. */
+function cardRows(template: Template, rows: Row[], copies: number, printEmptyRows: boolean): Row[] {
   const fields = fieldTexts(template)
-  return fields.length > 0 ? nonEmptyRows(rows, fields) : Array.from({ length: copies }, () => ({}))
+  return fields.length > 0 ? printedRows(rows, fields, printEmptyRows) : Array.from({ length: copies }, () => ({}))
 }
 
-export function LayoutStep({ template, setTemplate, rows, copies }: Props) {
+export function LayoutStep({ template, setTemplate, rows, copies, printEmptyRows }: Props) {
   const { t, num } = useI18n()
   const { layout, card } = template
-  const cards = useMemo(() => cardRows(template, rows, copies), [template, rows, copies])
+  const cards = useMemo(() => cardRows(template, rows, copies, printEmptyRows), [template, rows, copies, printEmptyRows])
   const result = computeLayout(card, layout, cards.length)
   const portrait = computeLayout(card, layout, cards.length, 'portrait')
   const landscape = computeLayout(card, layout, cards.length, 'landscape')
@@ -133,7 +134,14 @@ export function LayoutStep({ template, setTemplate, rows, copies }: Props) {
           <div key={p} className="page-slot" style={{ width: pageWpx * scale, height: pageHpx * scale }}>
             <div
               className="page"
-              style={{ width: `${result.pageWidth}mm`, height: `${result.pageHeight}mm`, transform: `scale(${scale})` }}
+              style={
+                {
+                  width: `${result.pageWidth}mm`,
+                  height: `${result.pageHeight}mm`,
+                  transform: `scale(${scale})`,
+                  '--print-height': `${result.contentBottom}mm`,
+                } as CSSProperties
+              }
             >
               <div
                 className="page-margin"

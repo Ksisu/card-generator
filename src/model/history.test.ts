@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { exampleTemplate } from './example'
 import { commit, COALESCE_MS, createHistory, MAX_HISTORY, redo, redoContext, undo, undoContext, type Doc } from './history'
 
-const base: Doc = { template: exampleTemplate('en'), rows: [], copies: 1 }
+const base: Doc = { template: exampleTemplate('en'), rows: [], copies: 1, printEmptyRows: false }
 const withCopies = (d: Doc, copies: number): Doc => ({ ...d, copies })
 const ctx = { step: 0, selectedId: null }
 

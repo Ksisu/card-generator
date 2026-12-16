@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cellToString, isMultiCellPaste, parseClipboardTable, pasteIntoRows, remapRows, rowsFromSheet, sheetFromRows, type Row } from './rows'
+import { cellToString, isMultiCellPaste, parseClipboardTable, pasteIntoRows, printedRows, remapRows, rowsFromSheet, sheetFromRows, type Row } from './rows'
 
 const fields = [
   { id: 'a', label: 'Full name' },
@@ -15,6 +15,21 @@ describe('sheetFromRows', () => {
       ['Anna Example', 'Anna', ''],
       ['', '', 'Steve'],
     ])
+  })
+})
+
+describe('printedRows', () => {
+  const fields = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]
+  const rows: Row[] = [{ a: 'Anna' }, {}, { a: ' ', b: '' }, { b: 'Joe' }]
+
+  it('skips empty rows by default', () => {
+    expect(printedRows(rows, fields, false)).toEqual([{ a: 'Anna' }, { b: 'Joe' }])
+    expect(printedRows([], fields, false)).toEqual([])
+  })
+
+  it('prints every row, empty ones as blank cards, when asked', () => {
+    expect(printedRows(rows, fields, true)).toHaveLength(4)
+    expect(printedRows([], fields, true)).toEqual([{}])
   })
 })
 

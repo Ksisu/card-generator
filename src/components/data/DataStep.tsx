@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } 
 import { downloadBlob, pickFile, safeFileName } from '../../download'
 import { rowsFromXlsx, xlsxFromRows } from '../../excel'
 import { useI18n } from '../../i18n'
-import { isMultiCellPaste, nonEmptyRows, pasteIntoRows, rowsFromSheet, sheetFromRows, type Row } from '../../model/rows'
+import { isMultiCellPaste, nonEmptyRows, pasteIntoRows, printedRows, rowsFromSheet, sheetFromRows, type Row } from '../../model/rows'
 import { fieldTexts, type Template } from '../../model/template'
 import type { SetRows } from '../../useHistory'
-import { NumberField } from '../common/fields'
+import { CheckboxField, NumberField } from '../common/fields'
 
 interface Props {
   template: Template
@@ -13,6 +13,8 @@ interface Props {
   setRows: SetRows
   copies: number
   setCopies: (n: number) => void
+  printEmptyRows: boolean
+  setPrintEmptyRows: (on: boolean) => void
 }
 
 interface Notice {
@@ -20,7 +22,7 @@ interface Notice {
   lines: string[]
 }
 
-export function DataStep({ template, rows, setRows, copies, setCopies }: Props) {
+export function DataStep({ template, rows, setRows, copies, setCopies, printEmptyRows, setPrintEmptyRows }: Props) {
   const { t } = useI18n()
   const fields = fieldTexts(template)
   const [notice, setNotice] = useState<Notice | null>(null)
@@ -30,6 +32,7 @@ export function DataStep({ template, rows, setRows, copies, setCopies }: Props) 
   // Always show at least one row to type into.
   const shownRows = rows.length > 0 ? rows : [{}]
   const filled = nonEmptyRows(rows, fields).length
+  const cardCount = printedRows(rows, fields, printEmptyRows).length
 
   const focusCell = (row: number, col: number) =>
     tableRef.current?.querySelector<HTMLInputElement>(`input[data-row="${row}"][data-col="${col}"]`)?.focus()
@@ -134,7 +137,10 @@ export function DataStep({ template, rows, setRows, copies, setCopies }: Props) 
             {t('clearRows')}
           </button>
         </div>
-        <span className="count">{t('cardCount', { n: filled })}</span>
+        <div className="data-summary">
+          <CheckboxField label={t('printEmptyRows')} checked={printEmptyRows} onChange={setPrintEmptyRows} />
+          <span className="count">{t('cardCount', { n: cardCount })}</span>
+        </div>
       </div>
       {notice && (
         <div className={notice.kind === 'error' ? 'error' : 'notice'} role="status">
