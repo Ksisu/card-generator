@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="93" fill="none" stroke="#1f7a7a" stroke-width="7"/>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#1f7a7a" stroke-width="2"/>
+  <path d="M100 42 L111 89 L158 100 L111 111 L100 158 L89 111 L42 100 L89 89 Z" fill="#7fb8b0" transform="rotate(45 100 100)"/>
+  <path d="M100 24 L114 86 L176 100 L114 114 L100 176 L86 114 L24 100 L86 86 Z" fill="#1f7a7a"/>
+  <circle cx="100" cy="100" r="11" fill="#ffffff"/>
+</svg>
