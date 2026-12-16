@@ -15,7 +15,10 @@ interface NumberFieldProps {
 /** Number input that lets the user type freely and reports only valid numbers. */
 export function NumberField({ label, value, onChange, step = 0.5, min, max }: NumberFieldProps) {
   const id = useId()
-  const [draft, setDraft] = useState<string | null>(null)
+  // What is being typed, with the value it stands for. When the value changes from outside
+  // (undo, a drag, a nudge) the draft no longer matches and the real value is shown.
+  const [draft, setDraft] = useState<{ text: string; value: number } | null>(null)
+  const shown = draft && draft.value === value ? draft.text : String(round(value))
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -26,11 +29,12 @@ export function NumberField({ label, value, onChange, step = 0.5, min, max }: Nu
         step={step}
         min={min}
         max={max}
-        value={draft ?? String(round(value))}
+        value={shown}
         onChange={(e) => {
-          setDraft(e.target.value)
           const n = parseFloat(e.target.value.replace(',', '.'))
-          if (Number.isFinite(n)) onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n)))
+          const next = Number.isFinite(n) ? Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n)) : value
+          setDraft({ text: e.target.value, value: next })
+          if (next !== value) onChange(next)
         }}
         onBlur={() => setDraft(null)}
       />

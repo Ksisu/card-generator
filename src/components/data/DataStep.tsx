@@ -4,12 +4,13 @@ import { rowsFromXlsx, xlsxFromRows } from '../../excel'
 import { useI18n } from '../../i18n'
 import { isMultiCellPaste, nonEmptyRows, pasteIntoRows, rowsFromSheet, sheetFromRows, type Row } from '../../model/rows'
 import { fieldTexts, type Template } from '../../model/template'
+import type { SetRows } from '../../useHistory'
 import { NumberField } from '../common/fields'
 
 interface Props {
   template: Template
   rows: Row[]
-  setRows: (rows: Row[]) => void
+  setRows: SetRows
   copies: number
   setCopies: (n: number) => void
 }
@@ -55,7 +56,7 @@ export function DataStep({ template, rows, setRows, copies, setCopies }: Props) 
   const setCell = (row: number, fieldId: string, value: string) => {
     const next = shownRows.map((r) => ({ ...r }))
     next[row][fieldId] = value
-    setRows(next)
+    setRows(next, { key: `cell:${row}:${fieldId}` })
   }
 
   const onPaste = (e: ClipboardEvent<HTMLInputElement>, row: number, col: number) => {

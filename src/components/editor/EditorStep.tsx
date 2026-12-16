@@ -13,6 +13,7 @@ import {
   type CardElement,
   type Template,
 } from '../../model/template'
+import { mergeKey, type EditOptions, type SetTemplate } from '../../useHistory'
 import { ColorField, NumberField, TextField } from '../common/fields'
 import { EditorCanvas } from './EditorCanvas'
 import { ElementList } from './ElementList'
@@ -20,7 +21,7 @@ import { PropertiesPanel } from './PropertiesPanel'
 
 interface Props {
   template: Template
-  setTemplate: (update: (t: Template) => Template) => void
+  setTemplate: SetTemplate
   replaceTemplate: (t: Template) => void
   selectedId: string | null
   setSelectedId: (id: string | null) => void
@@ -34,11 +35,16 @@ export function EditorStep({ template, setTemplate, replaceTemplate, selectedId,
   const [error, setError] = useState<string | null>(null)
   const selected = template.elements.find((e) => e.id === selectedId) ?? null
 
-  const updateElement = (id: string, patch: Partial<CardElement>) =>
-    setTemplate((tpl) => ({
-      ...tpl,
-      elements: tpl.elements.map((e) => (e.id === id ? ({ ...e, ...patch } as CardElement) : e)),
-    }))
+  // Edits to the same properties of one element (typing a number, dragging the opacity
+  // slider) merge into one undo step; `options` overrides that, e.g. for a canvas drag.
+  const updateElement = (id: string, patch: Partial<CardElement>, options?: EditOptions) =>
+    setTemplate(
+      (tpl) => ({
+        ...tpl,
+        elements: tpl.elements.map((e) => (e.id === id ? ({ ...e, ...patch } as CardElement) : e)),
+      }),
+      { key: mergeKey(`prop:${id}`, patch), focus: id, ...options },
+    )
 
   const addElement = (el: CardElement) => {
     setTemplate((tpl) => ({ ...tpl, elements: [...tpl.elements, el] }))
@@ -46,19 +52,22 @@ export function EditorStep({ template, setTemplate, replaceTemplate, selectedId,
   }
 
   const deleteElement = (id: string) => {
-    setTemplate((tpl) => ({ ...tpl, elements: tpl.elements.filter((e) => e.id !== id) }))
+    setTemplate((tpl) => ({ ...tpl, elements: tpl.elements.filter((e) => e.id !== id) }), { focus: id })
     if (selectedId === id) setSelectedId(null)
   }
 
   const moveElement = (id: string, delta: -1 | 1) =>
-    setTemplate((tpl) => {
-      const i = tpl.elements.findIndex((e) => e.id === id)
-      const j = i + delta
-      if (i < 0 || j < 0 || j >= tpl.elements.length) return tpl
-      const elements = [...tpl.elements]
-      ;[elements[i], elements[j]] = [elements[j], elements[i]]
-      return { ...tpl, elements }
-    })
+    setTemplate(
+      (tpl) => {
+        const i = tpl.elements.findIndex((e) => e.id === id)
+        const j = i + delta
+        if (i < 0 || j < 0 || j >= tpl.elements.length) return tpl
+        const elements = [...tpl.elements]
+        ;[elements[i], elements[j]] = [elements[j], elements[i]]
+        return { ...tpl, elements }
+      },
+      { focus: id },
+    )
 
   const duplicateElement = (id: string) => {
     const el = template.elements.find((e) => e.id === id)
@@ -94,7 +103,12 @@ export function EditorStep({ template, setTemplate, replaceTemplate, selectedId,
       const img = await loadImageFile(file)
       const ratio = img.height / img.width
       if (target && target.type === 'image') {
-        updateElement(target.id, target.keepAspect ? { src: img.src, height: Math.round(target.width * ratio * 100) / 100 } : { src: img.src })
+        // A new picture is always its own undo step.
+        updateElement(
+          target.id,
+          target.keepAspect ? { src: img.src, height: Math.round(target.width * ratio * 100) / 100 } : { src: img.src },
+          { key: undefined },
+        )
       } else {
         const width = Math.min(25, template.card.width / 3)
         addElement(
@@ -146,14 +160,17 @@ export function EditorStep({ template, setTemplate, replaceTemplate, selectedId,
       if (e.key in moves) {
         e.preventDefault()
         const [dx, dy] = moves[e.key]
-        setTemplate((tpl) => ({
-          ...tpl,
-          elements: tpl.elements.map((el) =>
-            el.id === selectedId
-              ? { ...el, x: Math.round((el.x + dx) * 100) / 100, y: Math.round((el.y + dy) * 100) / 100 }
-              : el,
-          ),
-        }))
+        setTemplate(
+          (tpl) => ({
+            ...tpl,
+            elements: tpl.elements.map((el) =>
+              el.id === selectedId
+                ? { ...el, x: Math.round((el.x + dx) * 100) / 100, y: Math.round((el.y + dy) * 100) / 100 }
+                : el,
+            ),
+          }),
+          { key: `nudge:${selectedId}` },
+        )
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault()
         setTemplate((tpl) => ({ ...tpl, elements: tpl.elements.filter((el) => el.id !== selectedId) }))
@@ -170,7 +187,7 @@ export function EditorStep({ template, setTemplate, replaceTemplate, selectedId,
     <div className="editor">
       <div className="toolbar">
         <div className="toolbar-name">
-          <TextField label={t('templateName')} value={template.name} onChange={(name) => setTemplate((tpl) => ({ ...tpl, name }))} />
+          <TextField label={t('templateName')} value={template.name} onChange={(name) => setTemplate((tpl) => ({ ...tpl, name }), { key: 'name' })} />
         </div>
         <div className="toolbar-actions">
           <button type="button" onClick={() => confirmReplace() && replaceTemplate(exampleTemplate(lang))}>
@@ -204,19 +221,19 @@ export function EditorStep({ template, setTemplate, replaceTemplate, selectedId,
               value={template.card.width}
               min={5}
               max={2000}
-              onChange={(width) => setTemplate((tpl) => ({ ...tpl, card: { ...tpl.card, width } }))}
+              onChange={(width) => setTemplate((tpl) => ({ ...tpl, card: { ...tpl.card, width } }), { key: 'card:width' })}
             />
             <NumberField
               label={t('height')}
               value={template.card.height}
               min={5}
               max={2000}
-              onChange={(height) => setTemplate((tpl) => ({ ...tpl, card: { ...tpl.card, height } }))}
+              onChange={(height) => setTemplate((tpl) => ({ ...tpl, card: { ...tpl.card, height } }), { key: 'card:height' })}
             />
             <ColorField
               label={t('background')}
               value={template.card.background}
-              onChange={(background) => setTemplate((tpl) => ({ ...tpl, card: { ...tpl.card, background } }))}
+              onChange={(background) => setTemplate((tpl) => ({ ...tpl, card: { ...tpl.card, background } }), { key: 'card:background' })}
             />
           </div>
           <p className="hint">{t('editorHelp')}</p>

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { CardElement, Template } from '../../model/template'
+import type { EditOptions } from '../../useHistory'
 import { CardView } from '../CardView'
 
 export const PX_PER_MM = 96 / 25.4
@@ -14,13 +15,16 @@ interface DragState {
   pointerY: number
   start: Pick<CardElement, 'x' | 'y' | 'width' | 'height'>
   ratio: number | null
+  /** Undo key shared by every change of this drag. */
+  history: EditOptions
 }
 
 interface Props {
   template: Template
   selectedId: string | null
   onSelect: (id: string | null) => void
-  onChangeElement: (id: string, patch: Partial<CardElement>) => void
+  /** `options` makes all changes of one drag a single undo step. */
+  onChangeElement: (id: string, patch: Partial<CardElement>, options: EditOptions) => void
 }
 
 const snap = (v: number, free: boolean) => (free ? Math.round(v * 100) / 100 : Math.round(v * 2) / 2)
@@ -33,6 +37,7 @@ export function EditorCanvas({ template, selectedId, onSelect, onChangeElement }
   const matRef = useRef<HTMLDivElement>(null)
   const [available, setAvailable] = useState(700)
   const drag = useRef<DragState | null>(null)
+  const gesture = useRef(0)
 
   useLayoutEffect(() => {
     const mat = matRef.current
@@ -55,6 +60,7 @@ export function EditorCanvas({ template, selectedId, onSelect, onChangeElement }
     e.preventDefault()
     onSelect(el.id)
     e.currentTarget.setPointerCapture(e.pointerId)
+    gesture.current += 1
     drag.current = {
       id: el.id,
       mode,
@@ -62,6 +68,7 @@ export function EditorCanvas({ template, selectedId, onSelect, onChangeElement }
       pointerY: e.clientY,
       start: { x: el.x, y: el.y, width: el.width, height: el.height },
       ratio: el.type === 'image' && el.keepAspect && el.width > 0 ? el.height / el.width : null,
+      history: { key: `drag:${gesture.current}`, sticky: true },
     }
   }
 
@@ -71,14 +78,14 @@ export function EditorCanvas({ template, selectedId, onSelect, onChangeElement }
     const dx = (e.clientX - d.pointerX) / (zoom * PX_PER_MM)
     const dy = (e.clientY - d.pointerY) / (zoom * PX_PER_MM)
     if (d.mode === 'move') {
-      onChangeElement(d.id, { x: snap(d.start.x + dx, e.altKey), y: snap(d.start.y + dy, e.altKey) })
+      onChangeElement(d.id, { x: snap(d.start.x + dx, e.altKey), y: snap(d.start.y + dy, e.altKey) }, d.history)
     } else {
       const width = Math.max(MIN_SIZE_MM, snap(d.start.width + dx, e.altKey))
       const height =
         d.ratio !== null
           ? Math.round(width * d.ratio * 100) / 100
           : Math.max(MIN_SIZE_MM, snap(d.start.height + dy, e.altKey))
-      onChangeElement(d.id, { width, height })
+      onChangeElement(d.id, { width, height }, d.history)
     }
   }
 

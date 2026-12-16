@@ -3,13 +3,14 @@ import { useI18n } from '../../i18n'
 import { computeLayout, PAGE_SIZES } from '../../model/layout'
 import { nonEmptyRows, type Row } from '../../model/rows'
 import { fieldTexts, type Orientation, type PageLayout, type PageSize, type Template } from '../../model/template'
+import { mergeKey, type SetTemplate } from '../../useHistory'
 import { CardView } from '../CardView'
 import { CheckboxField, NumberField, SelectField } from '../common/fields'
 import { PX_PER_MM } from '../editor/EditorCanvas'
 
 interface Props {
   template: Template
-  setTemplate: (update: (t: Template) => Template) => void
+  setTemplate: SetTemplate
   rows: Row[]
   copies: number
 }
@@ -28,7 +29,8 @@ export function LayoutStep({ template, setTemplate, rows, copies }: Props) {
   const portrait = computeLayout(card, layout, cards.length, 'portrait')
   const landscape = computeLayout(card, layout, cards.length, 'landscape')
 
-  const setLayout = (patch: Partial<PageLayout>) => setTemplate((tpl) => ({ ...tpl, layout: { ...tpl.layout, ...patch } }))
+  const setLayout = (patch: Partial<PageLayout>) =>
+    setTemplate((tpl) => ({ ...tpl, layout: { ...tpl.layout, ...patch } }), { key: mergeKey('layout', patch) })
 
   const previewRef = useRef<HTMLDivElement>(null)
   const [available, setAvailable] = useState(600)

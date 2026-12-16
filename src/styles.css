@@ -351,8 +351,29 @@ button.icon--danger:hover:not(:disabled) {
   color: #fff;
 }
 
-.lang {
+.header-tools {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.history-buttons button.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+}
+
+.history-buttons button.icon:disabled {
+  opacity: 0.35;
 }
 
 .lang select {

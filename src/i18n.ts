@@ -6,6 +6,8 @@ export const en = {
   stepData: 'Data',
   stepLayout: 'Layout & print',
   language: 'Language',
+  undo: 'Undo',
+  redo: 'Redo',
   back: 'Back',
   next: 'Next',
   saveFailed:
@@ -121,6 +123,8 @@ const hu: Record<MessageKey, string> = {
   stepData: 'Adatok',
   stepLayout: 'Elrendezés és nyomtatás',
   language: 'Nyelv',
+  undo: 'Visszavonás',
+  redo: 'Mégis',
   back: 'Vissza',
   next: 'Tovább',
   saveFailed:

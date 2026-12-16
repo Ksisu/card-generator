@@ -43,6 +43,9 @@ The app has three steps:
   order; unknown columns are ignored and reported.
 - **Page layout**: paper size and orientation (with the number of cards that fit each way), page
   margin, column and row gaps, centring, and an optional light cutting outline around each card.
+- **Undo and redo** (⌘Z / ⇧⌘Z, or Ctrl+Z / Ctrl+Y) for every change to the template, the table
+  and the page layout. Undo takes you to the step where the change was made. A whole drag, or
+  typing in one field, undoes in one go. The history is kept until the page is reloaded.
 - **Example template**: a name badge with a logo, the full name above the nickname, and two footer
   lines. It has a third field, "Nickname only", that spans the whole name area for people who
   only want a nickname on their badge.
